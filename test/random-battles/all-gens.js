@@ -170,6 +170,10 @@ describe("New set format (slow)", () => {
 			filename: "champions/sets",
 			roles: ["Fast Attacker", "Setup Sweeper", "Wallbreaker", "Bulky Attacker", "Bulky Setup", "Bulky Support", "Fast Support"],
 		},
+		"gen9championsfreeforallrandombattle": {
+			filename: "champions/doubles-sets",
+			roles: ["Doubles Fast Attacker", "Doubles Setup Sweeper", "Doubles Wallbreaker", "Doubles Bulky Attacker", "Doubles Bulky Setup", "Offensive Protect", "Doubles Support", "Choice Item user"],
+		},
 		"gen9championsrandomdoublesbattle": {
 			filename: "champions/doubles-sets",
 			roles: ["Doubles Fast Attacker", "Doubles Setup Sweeper", "Doubles Wallbreaker", "Doubles Bulky Attacker", "Doubles Bulky Setup", "Offensive Protect", "Doubles Support", "Choice Item user"],

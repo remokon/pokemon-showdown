@@ -252,6 +252,16 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		ruleset: ['Obtainable', 'Species Clause', 'Cancel Mod', 'Sleep Clause Mod', 'Illusion Level Mod', 'Level Clause Mod'],
 	},
 	{
+		name: "[Gen 9 Champions] Free-For-All Random Battle",
+		desc: `4-player free-for-all using the Champions Random Doubles sets.`,
+		mod: 'champions',
+		gameType: 'freeforall',
+		team: 'random',
+		rated: false,
+		tournamentShow: false,
+		ruleset: ['Obtainable', 'Species Clause', 'Cancel Mod', 'Sleep Clause Mod', 'Illusion Level Mod', 'Level Clause Mod'],
+	},
+	{
 		name: "[Gen 9 Champions] OU",
 		mod: 'champions',
 		ruleset: ['Standard'],
@@ -6071,3 +6081,11 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		ruleset: ['HP Percentage Mod', 'Cancel Mod', 'Desync Clause Mod', 'Max Team Size = 24', 'Max Move Count = 24', 'Max Level = 9999', 'Default Level = 100'],
 	},
 ];
+
+// frigo-champions: this server only offers the format below. The others stay
+// defined, because the simulator and tests use them, but are hidden.
+export const SERVER_FORMAT = "[Gen 9 Champions] Free-For-All Random Battle";
+for (const format of Formats) {
+	if (!('name' in format) || format.name === SERVER_FORMAT) continue;
+	Object.assign(format, { searchShow: false, challengeShow: false, tournamentShow: false });
+}

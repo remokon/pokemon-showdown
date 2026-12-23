@@ -82,6 +82,13 @@ class Ladder extends LadderStore {
 			return null;
 		}
 
+		// frigo-champions: hidden formats can't be started by typing their name either
+		const { searchShow, challengeShow, tournamentShow } = Dex.formats.get(this.formatid);
+		if (!searchShow && !challengeShow && !tournamentShow) {
+			connection.popup(`This server only offers [Gen 9 Champions] Free-For-All Random Battle.`);
+			return null;
+		}
+
 		let rating = 0;
 		let valResult;
 		let removeNicknames = !!(user.locked || user.namelocked);
