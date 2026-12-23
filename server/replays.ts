@@ -4,6 +4,7 @@
  * Ported to TypeScript by Annika and Mia.
  */
 import { SQL, PGDatabase } from '../lib/database';
+import { Utils } from '../lib';
 import * as crypto from 'crypto';
 
 export const replaysDB = Config.replaysdb ? new PGDatabase(Config.replaysdb) : null!;
@@ -58,6 +59,45 @@ export const Replays = new class {
 	replaysTable = replays as unknown;
 	replayPlayersTable = replayPlayers as unknown;
 	readonly passwordCharacters = '0123456789abcdefghijklmnopqrstuvwxyz';
+
+	/** Standalone replay page; the player itself is loaded from the official client. */
+	renderHTML(id: string, title: string, log: string[]) {
+		// escaping slashes prevents chat messages from closing the script tag; replay-embed.js unescapes them
+		const escapedLog = log.join('\n').replace(/\//g, '\\/');
+		return `<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>${Utils.escapeHTML(title)}</title>
+<h1 style="text-align: center; font: bold 16pt sans-serif">${Utils.escapeHTML(title)}</h1>
+<input type="hidden" name="replayid" value="${Utils.escapeHTML(id)}" />
+<script type="text/plain" class="battle-log-data">${escapedLog}</script>
+<script src="https://play.pokemonshowdown.com/js/replay-embed.js"></script>
+`;
+	}
+
+	/**
+	 * Saves a replay as files on this server, for use without a database.
+	 * Only the HTML file is served to the web (see sockets.ts).
+	 * Returns the URL of the replay.
+	 */
+	async saveLocal(
+		id: string, password: string | null,
+		data: AnyObject & { format: string, players: string[], log: string }
+	) {
+		const fullid = password ? `${id}-${password}pw` : id;
+		const dir = Monitor.logPath('replays');
+		await dir.mkdirp();
+		const title = `${data.format}: ${data.players.join(' vs. ')}`;
+		const log = data.log.split('\n');
+		await Monitor.logPath(`replays/${fullid}.json`).write(JSON.stringify({ ...data, id, log }));
+		await Monitor.logPath(`replays/${fullid}.html`).write(this.renderHTML(id, title, log));
+		if (password) {
+			// the replay may have been saved publicly before being hidden
+			await Monitor.logPath(`replays/${id}.json`).unlinkIfExists();
+			await Monitor.logPath(`replays/${id}.html`).unlinkIfExists();
+		}
+		return `${Config.replayurl}/${fullid}`;
+	}
 
 	toReplay(this: void, row: ReplayRow) {
 		const replay: Replay = {

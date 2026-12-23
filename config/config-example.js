@@ -208,6 +208,16 @@ Y929lRybWEiKUr+4Yw2O1W0CAwEAAQ==
 `;
 
 /**
+ * replayurl - set this to host replays on this server: "Upload and share replay"
+ *   saves them to logs/replays/ and links to this URL, which should be this
+ *   server's public address followed by /replays
+ *   (for example, 'http://example.com:8000/replays')
+ *
+ * @type {string}
+ */
+exports.replayurl = '';
+
+/**
  * routes - where Pokemon Showdown is hosted.
  *   Don't change this setting - there aren't any other options right now
  */

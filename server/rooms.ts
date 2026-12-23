@@ -2087,6 +2087,30 @@ export class GameRoom extends BasicRoom {
 			battle.replaySaved = true;
 		}
 
+		// If configured to host replays ourselves, save them as files.
+		if (Config.replayurl) {
+			try {
+				const url = await Replays.saveLocal(id, password, {
+					...battle.endData,
+					format: format.name,
+					players: battle.players.map(p => p.name),
+					log,
+					inputLog: battle.inputLog || battle.endData?.inputLog || null,
+					ended: battle.ended,
+					timestamp: `${new Date()}`,
+				});
+				connection?.popup(
+					`|html|<p>Your replay has been saved! It's available at:</p><p> ` +
+					Utils.html`<a class="no-panel-intercept" href="${url}" target="_blank">${url}</a> ` +
+					Utils.html`<copytext value="${url}">Copy</copytext>`
+				);
+			} catch (e) {
+				connection?.popup(`Your replay could not be saved.`);
+				throw e;
+			}
+			return;
+		}
+
 		// If we have a direct connection to a Replays database, just upload the replay
 		// directly.
 

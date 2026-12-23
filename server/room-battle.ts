@@ -12,7 +12,7 @@
  */
 
 import { execSync } from "child_process";
-import { ProcessManager, Utils, type Streams } from '../lib';
+import { ProcessManager, type Streams } from '../lib';
 import { BattleStream } from "../sim/battle-stream";
 import { RoomGamePlayer, RoomGame } from "./room-game";
 import * as ConfigLoader from './config-loader';
@@ -54,21 +54,6 @@ const DISCONNECTION_BANK_TIME = 300;
 // time after a player disabling the timer before they can re-enable it
 const TIMER_COOLDOWN = 20 * SECONDS;
 const LOCKDOWN_PERIOD = 30 * 60 * 1000; // 30 minutes
-
-/** Standalone replay page; the player itself is loaded from the official client. */
-function renderReplayHTML(replayId: string, title: string, log: string[]) {
-	// escaping slashes prevents chat messages from closing the script tag; replay-embed.js unescapes them
-	const escapedLog = log.join('\n').replace(/\//g, '\\/');
-	return `<!DOCTYPE html>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width" />
-<title>${Utils.escapeHTML(title)}</title>
-<h1 style="text-align: center; font: bold 16pt sans-serif">${Utils.escapeHTML(title)}</h1>
-<input type="hidden" name="replayid" value="${Utils.escapeHTML(replayId)}" />
-<script type="text/plain" class="battle-log-data">${escapedLog}</script>
-<script src="https://play.pokemonshowdown.com/js/replay-embed.js"></script>
-`;
-}
 
 export class RoomBattlePlayer extends RoomGamePlayer<RoomBattle> {
 	readonly slot: SideID;
@@ -545,6 +530,8 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
 	p4: RoomBattlePlayer = null!;
 	inviteOnlySetter: ID | null = null;
 	logData: AnyObject | null = null;
+	/** Results sent by the simulator when the battle ends, kept for saving replays. */
+	endData: AnyObject | null = null;
 	endType: 'forfeit' | 'forced' | 'normal' = 'normal';
 	/**
 	 * If the battle is ended: an array of the number of Pokemon left for each side.
@@ -844,6 +831,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
 
 		case 'end':
 			this.logData = JSON.parse(lines[1]);
+			this.endData = { ...this.logData };
 			this.score = this.logData!.score;
 			this.inputLog = this.logData!.inputLog;
 			this.started = true;
@@ -949,7 +937,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
 		const replayId = this.room.getReplayData().id;
 		await Monitor.logPath(`${logpath}${replayId}.log.json`).write(JSON.stringify(logData));
 		const title = `${Dex.formats.get(this.room.format).name}: ${this.players.map(p => p.name).join(' vs. ')}`;
-		await Monitor.logPath(`${logpath}${replayId}.html`).write(renderReplayHTML(replayId, title, logData.log));
+		await Monitor.logPath(`${logpath}${replayId}.html`).write(Rooms.Replays.renderHTML(replayId, title, logData.log));
 		// console.log(JSON.stringify(logData));
 	}
 	override onConnect(user: User, connection: Connection | null = null) {

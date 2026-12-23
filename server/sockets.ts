@@ -341,6 +341,10 @@ export class ServerStream extends Streams.ObjectReadWriteStream<string> {
 			const cssServer = new StaticServer('./config');
 			const avatarServer = new StaticServer('./config/avatars');
 			const staticServer = new StaticServer('./server/static');
+			// no caching: replays saved mid-battle are overwritten when the battle ends
+			const replayServer = new StaticServer(path.join(Config.logsdir || 'logs', 'replays'), { cacheTime: 0 });
+			// the strict ID format keeps the private .json files from being served
+			const replayRegex = /^\/replays\/([a-z0-9-]+)(?:\?.*)?$/;
 			const staticRequestHandler = (req: http.IncomingMessage, res: http.ServerResponse) => {
 				// console.log(`static rq: ${req.socket.remoteAddress}:${req.socket.remotePort} -> ${req.socket.localAddress}:${req.socket.localPort} - ${req.method} ${req.url} ${req.httpVersion} - ${req.rawHeaders.join('|')}`);
 				req.resume();
@@ -356,6 +360,9 @@ export class ServerStream extends Streams.ObjectReadWriteStream<string> {
 						} else if (req.url.startsWith('/avatars/')) {
 							req.url = req.url.slice(8);
 							server = avatarServer;
+						} else if (replayRegex.test(req.url)) {
+							req.url = `/${replayRegex.exec(req.url)![1]}.html`;
+							server = replayServer;
 						} else if (roomidRegex.test(req.url)) {
 							req.url = '/';
 						}
