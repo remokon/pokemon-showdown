@@ -769,6 +769,10 @@ export class User extends Chat.MessageContext {
 
 		const userType = await this.validateToken(token, name, userid, connection);
 		if (userType === null) return;
+		if (Config.allowlist && (userType === '1' || !Config.allowlist.map(toID).includes(userid))) {
+			this.send(`|nametaken|${name}|This is a private server: log in with a registered account that's on its allowlist.`);
+			return false;
+		}
 		if (userType === '1') newlyRegistered = false;
 
 		if (!this.trusted && userType === '1') { // userType '1' means unregistered

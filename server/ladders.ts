@@ -47,6 +47,12 @@ class Ladder extends LadderStore {
 		const userid = user.id;
 		if (team === null) team = user.battleSettings.team;
 
+		// frigo-champions: guests and accounts not on the allowlist can't battle
+		if (Config.allowlist && !(user.registered && Config.allowlist.map(toID).includes(user.id))) {
+			connection.popup(`This is a private server: log in with a registered account that's on its allowlist.`);
+			return null;
+		}
+
 		if (Rooms.global.lockdown && Rooms.global.lockdown !== 'pre') {
 			let message = `The server is restarting. Battles will be available again in a few minutes.`;
 			if (Rooms.global.lockdown === 'ddos') {

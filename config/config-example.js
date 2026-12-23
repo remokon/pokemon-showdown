@@ -311,6 +311,13 @@ exports.nothrottle = false;
 exports.noipchecks = false;
 
 /**
+ * allowlist - usernames that may log in and battle. Each must be a registered
+ *   account. `null` lets anyone play.
+ * @type {string[] | null}
+ */
+exports.allowlist = null;
+
+/**
  * controls the behavior of the /battlesearch command
  *
  * valid values are:
