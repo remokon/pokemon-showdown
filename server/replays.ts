@@ -80,6 +80,7 @@ export const Replays = new class {
 	 * Only the HTML file is served to the web (see sockets.ts).
 	 * Returns the URL of the replay.
 	 * `Config.routes.replays` must point to this server's `/replays`.
+	 * It may start with `http://` if this server has no HTTPS.
 	 */
 	async saveLocal(
 		id: string, password: string | null,
@@ -97,7 +98,8 @@ export const Replays = new class {
 			await Monitor.logPath(`replays/${id}.json`).unlinkIfExists();
 			await Monitor.logPath(`replays/${id}.html`).unlinkIfExists();
 		}
-		return `https://${Config.routes.replays}/${fullid}`;
+		const base = Config.routes.replays;
+		return `${base.includes('://') ? base : `https://${base}`}/${fullid}`;
 	}
 
 	/** Reads a replay saved by `saveLocal`. For server-side use only: it also finds hidden replays. */
