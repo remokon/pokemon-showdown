@@ -68,6 +68,18 @@ export const Replays = new class {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width" />
 <title>${Utils.escapeHTML(title)}</title>
+<style>
+/* stack the log under the battle; beside it, it is off-screen on phones */
+@media (max-width: 1000px) {
+	body { margin: 0; }
+	body .replay-wrapper { padding-top: 0 !important; overflow: hidden; }
+	body .replay-wrapper .battle,
+	body .replay-wrapper .replay-controls,
+	body .replay-wrapper .replay-controls-2 { position: relative; top: 0; }
+	body .replay-wrapper .battle { margin-left: 0; margin-right: 0; left: 0; }
+	body .replay-wrapper .battle-log { position: static; height: 300px; margin-bottom: 8px; }
+}
+</style>
 <h1 style="text-align: center; font: bold 16pt sans-serif">${Utils.escapeHTML(title)}</h1>
 <input type="hidden" name="replayid" value="${Utils.escapeHTML(id)}" />
 <script type="text/plain" class="battle-log-data">${escapedLog}</script>
@@ -77,7 +89,7 @@ export const Replays = new class {
 
 	/**
 	 * Saves a replay as files on this server, for use without a database.
-	 * Only the HTML file is served to the web (see sockets.ts).
+	 * The web only gets the HTML file and a filtered JSON (see sockets.ts).
 	 * Returns the URL of the replay.
 	 * `Config.routes.replays` must point to this server's `/replays`.
 	 * It may start with `http://` if this server has no HTTPS.

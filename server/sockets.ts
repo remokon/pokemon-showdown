@@ -345,11 +345,46 @@ export class ServerStream extends Streams.ObjectReadWriteStream<string> {
 			const replayServer = new StaticServer(path.join(Config.logsdir || 'logs', 'replays'), { cacheTime: 0 });
 			// the strict ID format keeps the private .json files from being served
 			const replayRegex = /^\/replays\/([a-z0-9-]+)(?:\?.*)?$/;
+			const replayJsonRegex = /^\/replays\/([a-z0-9-]+)\.json(?:\?.*)?$/;
+			const serveReplayJSON = (fullid: string, res: http.ServerResponse) => {
+				const file = path.join(Config.logsdir || 'logs', 'replays', `${fullid}.json`);
+				fs.readFile(file, 'utf8', (err, raw) => {
+					let body;
+					try {
+						if (err) throw err;
+						const data = JSON.parse(raw);
+						// the file also has private data (input log, seed, teams), so only send these fields
+						body = JSON.stringify({
+							id: data.id,
+							format: data.format,
+							players: data.players,
+							log: data.log.join('\n'),
+							uploadtime: Math.floor(Date.parse(data.timestamp) / 1000),
+						});
+					} catch {
+						res.writeHead(404);
+						res.end();
+						return;
+					}
+					res.writeHead(200, {
+						'Content-Type': 'application/json; charset=utf-8',
+						'Access-Control-Allow-Origin': '*',
+						'Cache-Control': 'no-cache',
+					});
+					res.end(body);
+				});
+			};
 			const staticRequestHandler = (req: http.IncomingMessage, res: http.ServerResponse) => {
 				// console.log(`static rq: ${req.socket.remoteAddress}:${req.socket.remotePort} -> ${req.socket.localAddress}:${req.socket.localPort} - ${req.method} ${req.url} ${req.httpVersion} - ${req.rawHeaders.join('|')}`);
 				req.resume();
 				req.addListener('end', () => {
 					if (config.customhttpresponse?.(req, res)) {
+						return;
+					}
+
+					const replayJson = req.url && replayJsonRegex.exec(req.url);
+					if (replayJson) {
+						serveReplayJSON(replayJson[1], res);
 						return;
 					}
 
