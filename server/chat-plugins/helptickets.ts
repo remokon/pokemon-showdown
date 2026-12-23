@@ -932,7 +932,9 @@ export async function getBattleLog(battle: string, noReplay = false): Promise<Ba
 		if (noReplay) return null;
 		battle = battle.replace(`battle-`, ''); // don't wanna strip passwords
 
-		if (Rooms.Replays.db) { // direct conn exists, use it
+		if (Config.localreplays) {
+			data = await Rooms.Replays.getLocal(battle);
+		} else if (Rooms.Replays.db) { // direct conn exists, use it
 			if (battle.endsWith('pw')) {
 				battle = battle.slice(0, battle.lastIndexOf("-", battle.length - 2));
 			}

@@ -79,6 +79,7 @@ export const Replays = new class {
 	 * Saves a replay as files on this server, for use without a database.
 	 * Only the HTML file is served to the web (see sockets.ts).
 	 * Returns the URL of the replay.
+	 * `Config.routes.replays` must point to this server's `/replays`.
 	 */
 	async saveLocal(
 		id: string, password: string | null,
@@ -96,7 +97,23 @@ export const Replays = new class {
 			await Monitor.logPath(`replays/${id}.json`).unlinkIfExists();
 			await Monitor.logPath(`replays/${id}.html`).unlinkIfExists();
 		}
-		return `${Config.replayurl}/${fullid}`;
+		return `https://${Config.routes.replays}/${fullid}`;
+	}
+
+	/** Reads a replay saved by `saveLocal`. For server-side use only: it also finds hidden replays. */
+	async getLocal(id: string): Promise<{ log: string, players: string[] } | null> {
+		if (!/^[a-z0-9-]+$/.test(id)) return null;
+		const dir = Monitor.logPath('replays');
+		let raw = await Monitor.logPath(`replays/${id}.json`).readIfExists();
+		if (!raw) {
+			// hidden replays have a password suffix, which the battle's room ID may lack
+			const files = await dir.readdirIfExists();
+			const file = files.find(f => f.startsWith(`${id}-`) && /^[a-z0-9]{31}pw\.json$/.test(f.slice(id.length + 1)));
+			if (file) raw = await Monitor.logPath(`replays/${file}`).readIfExists();
+		}
+		if (!raw) return null;
+		const data = JSON.parse(raw);
+		return { log: data.log.join('\n'), players: data.players };
 	}
 
 	toReplay(this: void, row: ReplayRow) {

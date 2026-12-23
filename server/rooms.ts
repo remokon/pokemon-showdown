@@ -2088,7 +2088,9 @@ export class GameRoom extends BasicRoom {
 		}
 
 		// If configured to host replays ourselves, save them as files.
-		if (Config.replayurl) {
+		if (Config.localreplays) {
+			// anyone can open a file without a password, so private battles always need one
+			if (isPrivate) password = (battle.password ||= Replays.generatePassword());
 			try {
 				const url = await Replays.saveLocal(id, password, {
 					...battle.endData,
