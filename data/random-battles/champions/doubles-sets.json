@@ -1045,7 +1045,7 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Bullet Punch", "Defog", "Roost", "Tailwind", "U-turn", "Dual Wingbeat"],
+                "movepool": ["Bullet Punch", "Defog", "Dual Wingbeat", "Roost", "Tailwind", "U-turn"],
                 "abilities": ["Light Metal"]
             },
             {
@@ -3876,7 +3876,7 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Defog", "Brave Bird", "Iron Head", "Roost", "Taunt"],
+                "movepool": ["Brave Bird", "Defog", "Iron Head", "Roost", "Taunt"],
                 "abilities": ["Mirror Armor", "Pressure"]
             },
             {
